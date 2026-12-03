@@ -56,9 +56,10 @@ def serve_http(store):
                 metadata = kafka.list_topics(EVENTS, timeout=2).topics[EVENTS]
                 if metadata.error:
                     raise RuntimeError(metadata.error)
-                store.execute("SELECT status FROM processed_events WHERE event_id=?", ("",))
+                store.execute("SELECT status FROM processed_events WHERE event_id=?", ("__healthcheck__",))
                 status, body = "200 OK", b'{"status":"ok"}\n'
-            except Exception:
+            except Exception as exc:
+                logging.warning("Readiness check failed: %s", exc)
                 status, body = "503 Service Unavailable", b'{"status":"unavailable"}\n'
             start_response(status, [("Content-Type", "application/json")])
             return [body]
