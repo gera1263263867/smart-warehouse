@@ -20,7 +20,7 @@ x-cassandra: &cassandra
 
 x-app: &app
   image: smart-warehouse-app:local
-  build: .
+  pull_policy: never
   environment:
     KAFKA_SERVERS: kafka:29092
     SCHEMA_REGISTRY: http://schema-registry:8081
@@ -85,6 +85,8 @@ services:
 
   init:
     <<: *app
+    build: .
+    pull_policy: build
     command: ["python", "-m", "warehouse.bootstrap"]
     depends_on:
       cassandra-3: {condition: service_healthy}
