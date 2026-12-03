@@ -36,7 +36,7 @@ class ConcurrentServer(ThreadingMixIn, WSGIServer):
     daemon_threads = True
 
 
-def serve_http(store):
+def serve_http(store, consumer):
     kafka = AdminClient({"bootstrap.servers": KAFKA})
 
     def app(env, start_response):
@@ -56,6 +56,8 @@ def serve_http(store):
                 metadata = kafka.list_topics(EVENTS, timeout=2).topics[EVENTS]
                 if metadata.error:
                     raise RuntimeError(metadata.error)
+                if not any(partition.topic == EVENTS for partition in consumer.assignment()):
+                    raise RuntimeError("Consumer has no warehouse-events partition assignment")
                 store.execute("SELECT status FROM processed_events WHERE event_id=?", ("__healthcheck__",))
                 status, body = "200 OK", b'{"status":"ok"}\n'
             except Exception as exc:
@@ -152,7 +154,7 @@ def main():
     dlq = producer()
     try:
         consumer.subscribe([EVENTS])
-        serve_http(store)
+        serve_http(store, consumer)
         while True:
             message = consumer.poll(1)
             if message is None:
