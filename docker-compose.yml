@@ -114,19 +114,26 @@ services:
     entrypoint: ["python", "-m", "tests.e2e"]
 
   prometheus:
-    image: prom/prometheus:v2.55.1
+    image: smart-warehouse-prometheus:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM prom/prometheus:v2.55.1
+        COPY monitoring/prometheus.yml monitoring/alerts.yml /etc/prometheus/
     ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
-    volumes:
-      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
   grafana:
-    image: grafana/grafana:11.4.0
+    image: smart-warehouse-grafana:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM grafana/grafana:11.4.0
+        COPY monitoring/provisioning/ /etc/grafana/provisioning/
+        COPY monitoring/dashboards/ /var/lib/grafana/dashboards/
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
     ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
-    volumes:
-      - ./monitoring/provisioning:/etc/grafana/provisioning:ro
-      - ./monitoring/dashboards:/var/lib/grafana/dashboards:ro
 
 volumes:
   cassandra1:
