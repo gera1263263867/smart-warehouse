@@ -1,0 +1,10 @@
+groups:
+  - name: warehouse
+    rules:
+      - alert: WarehouseConsumerLag
+        expr: consumer_lag > 5
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Warehouse Kafka consumer lag exceeds 5 events"
