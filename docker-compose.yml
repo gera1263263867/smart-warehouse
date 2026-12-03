@@ -111,7 +111,7 @@ services:
   checks:
     <<: *app
     profiles: [tools]
-    command: ["python", "-m", "tests.e2e"]
+    entrypoint: ["python", "-m", "tests.e2e"]
 
   prometheus:
     image: prom/prometheus:v2.55.1
