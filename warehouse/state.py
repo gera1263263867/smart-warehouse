@@ -41,7 +41,7 @@ def make_plan(event, store):
         affected.append((product_id, zone_id, amount))
 
     for _, _, _, last_event_us in products.values():
-        if last_event_us is not None and event.time_us < last_event_us:
+        if last_event_us is not None and event.time_us <= last_event_us:
             return None
 
     changed = {}
