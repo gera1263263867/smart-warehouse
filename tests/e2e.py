@@ -121,11 +121,16 @@ class Demo:
         sku = self.sku("stale")
         base = datetime(2026, 4, 1, 12, tzinfo=timezone.utc)
         self.send("PRODUCT_RECEIVED", sku, quantity=100, timestamp=base.isoformat())
-        self.send("PRODUCT_SHIPPED", sku, quantity=20, timestamp=(base + timedelta(minutes=5)).isoformat())
+        latest = (base + timedelta(minutes=5)).isoformat()
+        shipped = self.send("PRODUCT_SHIPPED", sku, quantity=20, timestamp=latest)
         event = self.send("PRODUCT_RECEIVED", sku, quantity=50,
                           timestamp=(base + timedelta(minutes=2)).isoformat())
         self.assert_stock(sku, (80, 0))
         assert self.store.journal(event["event_id"]).status == "STALE"
+        tied = self.send("PRODUCT_RECEIVED", sku, quantity=5, timestamp=latest)
+        assert tied["event_id"] != shipped["event_id"]
+        self.assert_stock(sku, (80, 0))
+        assert self.store.journal(tied["event_id"]).status == "STALE"
 
     def dlq(self):
         sku = self.sku("dlq")
